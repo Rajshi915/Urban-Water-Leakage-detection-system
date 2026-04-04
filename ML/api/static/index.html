@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaVision | Control Flows</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="chart.min.js"></script>
+</head>
+<body>
+    <div class="bg-layer"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <header class="topbar">
+        <div class="brand-wrap">
+            <div class="brand-dot"></div>
+            <div>
+                <h1>AquaVision Integrated UI</h1>
+                <p>Core Principle: Trigger -> Decision -> Action -> Outcome</p>
+            </div>
+        </div>
+
+        <div class="top-metrics">
+            <button class="btn info" id="btn-public-report" style="margin-right: 15px; border-color: rgba(95, 236, 255, 0.8);">📢 PUBLIC REPORT</button>
+            <div class="pill" id="global-status-pill">System Operational</div>
+            <div class="mini-metric"><span>🚨 Active Alerts</span><strong id="metric-alerts">0</strong></div>
+            <div class="mini-metric"><span>💧 Water Loss</span><strong id="metric-water-loss">0 L/hr</strong></div>
+            <div class="mini-metric"><span>💰 Est. Loss</span><strong id="metric-financial-loss">₹0/hr</strong></div>
+            <div class="mini-metric"><span>Clock</span><strong id="metric-clock">00:00:00</strong></div>
+        </div>
+    </header>
+
+    <nav class="route-tabs" role="tablist" aria-label="Role views">
+        <button class="route-btn active" data-route="operator">Control Room Operator</button>
+        <button class="route-btn" data-route="field">Field Engineer</button>
+        <button class="route-btn" data-route="supervisor">Supervisor</button>
+    </nav>
+
+    <main class="view-stack">
+        <section class="view active" id="view-operator">
+            <div class="operator-layout">
+                <div class="operator-grid">
+                    <aside class="panel alerts-panel">
+                    <div class="panel-head">
+                        <h2>Live Alerts</h2>
+                        <span class="chip">Quick Scan: Zone | Issue | Severity | Loss</span>
+                    </div>
+                    <div class="alert-list" id="alert-list"></div>
+
+                    <div class="panel-head compact">
+                        <h3>Manual Trigger</h3>
+                    </div>
+                    <div class="trigger-grid">
+                        <button class="btn danger" data-trigger="LEAK">Trigger Leak</button>
+                        <button class="btn warn" data-trigger="THEFT">Trigger Theft</button>
+                        <button class="btn info" data-trigger="CONTAMINATION">Trigger Contamination</button>
+                        <button class="btn" data-trigger="NORMAL">Return Normal</button>
+                    </div>
+                </aside>
+
+                <section class="panel map-panel">
+                    <div class="panel-head">
+                        <h2>Incident Map</h2>
+                        <span class="chip" id="map-state-chip">No Active Incident</span>
+                    </div>
+                    <div class="map-wrap">
+                        <canvas id="map-canvas"></canvas>
+                    </div>
+
+                    <div class="detail-card" id="operator-detail"></div>
+                    <div class="lifecycle-actions">
+                        <button class="btn primary" id="btn-dispatch">Dispatch Team</button>
+                        <button class="btn" id="btn-progress">Mark In Progress</button>
+                        <button class="btn success" id="btn-resolve">Mark Resolved</button>
+                    </div>
+                </section>
+
+                <aside class="panel health-panel">
+                    <div class="panel-head">
+                        <h2>System Health</h2>
+                    </div>
+                    <div class="health-list" id="health-list"></div>
+
+                    <div class="panel-head compact">
+                        <h3>Flow Tracker</h3>
+                    </div>
+                    <div class="flow-track" id="flow-track"></div>
+
+                    <div class="panel-head compact">
+                        <h3>Audio Control Room</h3>
+                    </div>
+                    <div class="audio-controls">
+                        <div class="audio-status-row">
+                            <label><input type="checkbox" id="audio-enabled" checked> Voice Alerts</label>
+                            <span id="audio-indicator" class="status-good">● ACTIVE</span>
+                        </div>
+                        <div class="vol-row">
+                            <span>VOL</span>
+                            <input type="range" id="audio-volume" min="0" max="1" step="0.1" value="0.6" class="vol-slider">
+                        </div>
+                        <div class="audio-btns">
+                            <button class="btn info" id="audio-test">Voice Test</button>
+                            <button class="btn danger" id="audio-silence">🔕 Silence Alarm</button>
+                        </div>
+                        <div class="audio-log-wrap">
+                            <div class="waveform" id="audio-waveform">
+                                <span></span><span></span><span></span><span></span><span></span>
+                            </div>
+                            <div id="audio-log" class="audio-log">
+                                [System] Audio online.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-head compact">
+                        <h3>Audio Log</h3>
+                    </div>
+                    <div class="audio-log" id="audio-log"></div>
+                </aside>
+            </div>
+            
+            <div class="panel bottom-panel">
+                <div class="panel-head">
+                    <h2>Live Metrics Telemetry</h2>
+                </div>
+                <div class="metrics-grid">
+                    <div class="chart-container">
+                        <canvas id="pressure-chart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="flow-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </section>
+
+        <section class="view" id="view-field">
+            <div class="field-shell">
+                <h2>Field Engineer Action Screen</h2>
+                <p class="sub">Only what the technician needs to fix the issue fast.</p>
+
+                <article class="field-card" id="field-card"></article>
+
+                <div class="field-actions">
+                    <button class="btn primary" id="field-open-maps">Open in Maps</button>
+                    <button class="btn success" id="field-mark-resolved">Mark Resolved</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="view" id="view-supervisor">
+            <div class="supervisor-grid">
+                <div class="panel kpi">
+                    <h3>Water Saved</h3>
+                    <p id="kpi-water-saved">0 L/day</p>
+                </div>
+                <div class="panel kpi">
+                    <h3>Cost Saved</h3>
+                    <p id="kpi-cost-saved">₹0 /day</p>
+                </div>
+                <div class="panel kpi">
+                    <h3>Avg Response Time</h3>
+                    <p id="kpi-response-time">0 min</p>
+                </div>
+
+                <div class="panel trend wide">
+                    <div class="panel-head"><h2>Leak Frequency Trend</h2></div>
+                    <div class="trend-bars" id="trend-leaks"></div>
+                </div>
+
+                <div class="panel trend wide">
+                    <div class="panel-head"><h2>Zone-Wise Issues</h2></div>
+                    <div class="trend-bars" id="trend-zones"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+
+    <!-- Public Report Modal -->
+    <div class="modal-overlay" id="public-report-modal">
+        <div class="modal-content" style="width: 500px;">
+            <div class="modal-header">
+                <h2 style="font-size: 1.2rem;">Submit Public Incident Report</h2>
+                <button class="btn" id="close-public-modal">✕</button>
+            </div>
+            <div class="modal-body" style="grid-template-columns: 1fr;">
+                <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 10px;">Citizen reports act as a secondary ground-truth layer for AI confidence boosting.</p>
+                
+                <label style="color: var(--cyan); font-size: 0.75rem;">Location Zone (Auto-Detected GPS)</label>
+                <select id="pr-zone" style="background: var(--bg-1); color: var(--text); padding: 8px; border: 1px solid var(--panel-border); border-radius: 4px; margin-bottom: 15px;">
+                    <option value="ZONE-1">Zone 1 - Main North</option>
+                    <option value="ZONE-2" selected>Zone 2 - Downtown</option>
+                    <option value="ZONE-3">Zone 3 - East Suburbs</option>
+                    <option value="ZONE-4">Zone 4 - Industrial</option>
+                    <option value="ZONE-5">Zone 5 - West Park</option>
+                    <option value="ZONE-6">Zone 6 - Heights</option>
+                </select>
+
+                <label style="color: var(--cyan); font-size: 0.75rem;">Observed Issue Type</label>
+                <select id="pr-issue" style="background: var(--bg-1); color: var(--text); padding: 8px; border: 1px solid var(--panel-border); border-radius: 4px; margin-bottom: 15px;">
+                    <option value="CONTAMINATION" selected>Foul smell / Discolored water (Contamination)</option>
+                    <option value="LEAK">Standing water / Pipe burst (Leak)</option>
+                    <option value="THEFT">Low pressure / Unauthorized tap (Theft)</option>
+                </select>
+
+                <label style="color: var(--cyan); font-size: 0.75rem;">Description / Details</label>
+                <textarea id="pr-desc" rows="3" style="background: var(--bg-1); color: var(--text); padding: 8px; border: 1px solid var(--panel-border); border-radius: 4px; margin-bottom: 15px; width: 100%; font-family: var(--font-ui);" placeholder="Enter physical observations..."></textarea>
+                
+                <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 4px; display: flex; align-items: center; gap: 10px;">
+                    <div style="font-size: 1.5rem;">📸</div>
+                    <span style="color: var(--muted); font-size: 0.8rem;">Tap to capture image or upload</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn success" id="submit-public-report" style="width: 100%;">Submit & Link to AI Detection</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

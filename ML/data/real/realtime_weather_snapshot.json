@@ -1,0 +1,8 @@
+{
+  "temperature": 25,
+  "humidity": 50,
+  "rain_last_hour": 0,
+  "soil_moisture": -15,
+  "soil_moisture_raw": 0.15,
+  "source": "fallback"
+}

@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+scikit-learn
+pandas
+numpy
+joblib
+pydantic
+networkx
+wntr
+torch
+torch-geometric
+requests
+earthengine-api
+python-dotenv
