@@ -44,7 +44,7 @@ def send_email_alert(alert_subject, alert_body):
 # ==========================================
 # ☁️ DATABASE CONNECTION (AIVEN CLOUD)
 # ==========================================
-DB_HOST = os.getenv('DB_HOST', 'mysql-1c218fa5-riyabarmaiya26-ab2e.f.aivencloud.com')
+DB_HOST = os.getenv('DB_HOST', '139.59.58.237')
 DB_PORT = int(os.getenv('DB_PORT', '28658'))
 DB_USER = os.getenv('DB_USER', 'avnadmin')
 DB_PASSWORD = os.getenv('DB_PASSWORD', '')
@@ -117,11 +117,11 @@ def get_live_data():
                         alert_status += f" - {', '.join(reasons)}"
                     print(f"🚨 ML ALERT TRIGGERED: {alert_status}")
                     
-                    # Optional: send email for critical AI alerts
+                    # 🔥 YAHAN FIX KIYA HAI: Email wala comment hata diya
                     if classification in ["Leak", "Contamination", "Theft"]:
                         subject = f"🚨 AquaVision AI Alert: {classification} Detected"
                         body = f"Alert! {classification} detected at Zone-A (Academic Block).\nConfidence: {confidence*100:.0f}%\nReasons: {', '.join(reasons)}\nPressure: {pressure}, Flow: {flow_rate}"
-                        # send_email_alert(subject, body) # Enable if needed
+                        send_email_alert(subject, body) # <-- AB YEH ACTIVE HAI!
                 else:
                     alert_status = "SAFE"
                     

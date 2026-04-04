@@ -10,13 +10,15 @@ try:
 except ImportError:
     pass
 
-DB_HOST = os.getenv('DB_HOST', 'mysql-1c218fa5-riyabarmaiya26-ab2e.f.aivencloud.com')
+DB_HOST = os.getenv('DB_HOST', '139.59.58.237')
 DB_PORT = int(os.getenv('DB_PORT', '28658'))
 DB_USER = os.getenv('DB_USER', 'avnadmin')
-DB_PASSWORD = os.getenv('DB_PASSWORD', '')
+
+# 👇 YAHAN APNA ASLI PASSWORD DAALO ANDAR (Bina space ke, single quotes ke andar)
+DB_PASSWORD = os.getenv('DB_PASSWORD', 'TUMHARA_ASLI_PASSWORD_YAHAN_AAYEGA') 
 DB_NAME = os.getenv('DB_NAME', 'defaultdb')
 
-# 1. XAMPP MySQL Database se connection setup karna
+# 1. XAMPP/Cloud MySQL Database se connection setup karna
 try:
     db = mysql.connector.connect(
         host=DB_HOST,
@@ -38,13 +40,15 @@ try:
             )
         """)
     db.commit()
-    print("✅ Table check/create done!")
-    print("✅ Successfully connected to AquaVision Database!")
+    print("[INFO] Table check/create done!")
+    print("[INFO] Successfully connected to AquaVision Database!")
+
 except Exception as e:
-    print(f"❌ Database connection failed: {e}")
+    # ❌ Emoji hata diya hai yahan se taaki Windows terminal crash na ho
+    print(f"[ERROR] Database connection failed: {e}") 
     exit()
 
-print("📡 Starting SCADA Sensor Simulator... Press Ctrl+C to stop.\n")
+print("[INFO] Starting SCADA Sensor Simulator... Press Ctrl+C to stop.\n")
 
 # 2. Infinite Loop: Har 3 second mein data generate aur push karega
 while True:
@@ -57,11 +61,11 @@ while True:
     anomaly_chance = random.randint(1, 10)
     
     if anomaly_chance == 1:
-        print("⚠️ INJECTING LEAKAGE ANOMALY! (High Flow)")
+        print("[WARNING] INJECTING LEAKAGE ANOMALY! (High Flow)")
         flow_rate = round(random.uniform(200.0, 300.0), 2) # Pipe burst ho gaya
         
     elif anomaly_chance == 2:
-        print("☣️ INJECTING CONTAMINATION RISK! (Negative Pressure)")
+        print("[CRITICAL] INJECTING CONTAMINATION RISK! (Negative Pressure)")
         pressure = round(random.uniform(-5.0, -0.5), 2)    # Vacuum ban gaya
         ph_level = round(random.uniform(4.0, 5.5), 2)      # Paani acidic ho gaya
         
@@ -74,7 +78,7 @@ while True:
         db.commit()
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Data Pushed -> Pressure: {pressure} PSI | Flow: {flow_rate} L/min | pH: {ph_level}")
     except Exception as e:
-        print(f"❌ Error inserting data: {e}")
+        print(f"[ERROR] Error inserting data: {e}")
         
     # Agli reading ke liye 3 seconds wait karo
     time.sleep(3)

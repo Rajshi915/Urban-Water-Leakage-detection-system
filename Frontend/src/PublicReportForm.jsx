@@ -1,9 +1,17 @@
-import React from "react";
+ import React, { useState } from "react";
 
 const PublicReportForm = ({ goBack }) => {
+  const [description, setDescription] = useState("");
+
+  const handleSubmit = () => {
+    console.log("📩 Public Report:", description);
+    alert("Report submitted (demo mode) ✅");
+    setDescription("");
+  };
+
   return (
     <div className="min-h-screen bg-[#10131a] text-white">
-
+      
       {/* HEADER */}
       <header className="flex justify-between items-center px-6 py-4 border-b border-white/10">
         <div className="flex items-center gap-4">
@@ -36,11 +44,9 @@ const PublicReportForm = ({ goBack }) => {
           <p className="text-xs text-blue-400 uppercase">
             Location
           </p>
-
           <div className="bg-black/40 p-3 rounded">
             📍 Sector 4 - Pine Street
           </div>
-
           <button className="px-4 py-2 bg-gray-700 rounded">
             Refine Location
           </button>
@@ -50,6 +56,8 @@ const PublicReportForm = ({ goBack }) => {
         <div>
           <p className="text-xs text-blue-400 mb-2">Description</p>
           <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
             placeholder="Describe issue..."
             className="w-full h-28 bg-[#191c22] p-3 rounded"
           />
@@ -58,14 +66,16 @@ const PublicReportForm = ({ goBack }) => {
         {/* IMAGE */}
         <div>
           <p className="text-xs text-blue-400 mb-2">Upload Image</p>
-
           <div className="border-2 border-dashed border-gray-600 p-8 text-center rounded-xl">
-            📷 Add Photo
+            📷 Add Photo (demo only)
           </div>
         </div>
 
         {/* SUBMIT */}
-        <button className="w-full bg-blue-500 py-3 rounded font-bold">
+        <button
+          onClick={handleSubmit}
+          className="w-full bg-blue-500 py-3 rounded font-bold hover:bg-blue-600"
+        >
           Submit Report
         </button>
 
